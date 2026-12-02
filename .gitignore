@@ -1,0 +1,14 @@
+# Copies aspirées et fichiers de collecte : volumineux, déployés avec rsync
+public/archives/
+collecte/
+
+# Archive DIL, mise de côté
+dil-elec-archive/
+
+# IDE
+.idea/
+.vscode/
+
+# configuration files
+*.env
+nginx.conf
