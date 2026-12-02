@@ -1,6 +1,6 @@
 // Bandeau affiché en haut de chaque page archivée.
 //
-// aspirer.sh insère dans chaque page HTML de public/archives/<id>/ la ligne :
+// aspirer.sh insère dans chaque page HTML de archives/<id>/ la ligne :
 //   <script src="/banner.js" charset="utf-8" defer></script>
 // Le texte se modifie ici, sans réaspirer les sites. Le nom du site et la date de
 // collecte sont lus dans /archives.json (entrée dont l'« id » est le nom du dossier).

@@ -1,5 +1,5 @@
 # Copies aspirées et fichiers de collecte : volumineux, déployés avec rsync
-public/archives/
+/archives/
 collecte/
 
 # Archive DIL, mise de côté

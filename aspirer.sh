@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Crawl un site web et prépare sa copie consultable dans public/archives/<id>/.
+# Crawl un site web et prépare sa copie consultable dans archives/<id>/.
 #
 # Usage : ./aspirer.sh <id> <url> [options wget supplémentaires]
 #   ./aspirer.sh theleme http://theleme.enc.sorbonne.fr/
 #   ./aspirer.sh imprimeurs http://elec.enc.sorbonne.fr/imprimeurs/ --reject-regex '(order|sort)='
 #
 # Produit :
-#   public/archives/<id>/          copie navigable, avec le bandeau d'archive
+#   archives/<id>/                 copie navigable, avec le bandeau d'archive
 #   collecte/<id>-<date>.warc.gz   pages telles que reçues (format WARC, sans bandeau)
 #   collecte/<id>-<date>.log       journal de wget (à suivre avec tail -f)
 
@@ -25,7 +25,7 @@ if [[ ! $id =~ ^[a-z0-9-]+$ ]]; then
 fi
 command -v wget >/dev/null || { echo "wget est introuvable." >&2; exit 1; }
 
-dest=public/archives/$id
+dest=archives/$id
 if [[ -d $dest && -n $(ls -A "$dest") ]]; then
   echo "$dest existe déjà et n'est pas vide : supprimez-le ou choisissez un autre identifiant." >&2
   exit 1
@@ -35,7 +35,7 @@ date=$(date +%F)
 mkdir -p "$dest" collecte
 
 # Nombre de dossiers dans le chemin de l'URL : ils sont retirés pour que le site
-# commence directement dans public/archives/<id>/ (ex. /imprimeurs/ -> 1).
+# commence directement dans archives/<id>/ (ex. /imprimeurs/ -> 1).
 rest=${url#*://}
 path=
 [[ $rest == */* ]] && path=${rest#*/}
@@ -83,7 +83,7 @@ cat <<EOF
 
 Terminé : $dest ($(du -sh "$dest" | cut -f1), $pages pages HTML, dont $avec avec le bandeau).
 
-Ajoutez ou mettez à jour l'entrée correspondante dans public/archives.json :
+Ajoutez ou mettez à jour l'entrée correspondante dans archives.json :
 
   {
     "id": "$id",
