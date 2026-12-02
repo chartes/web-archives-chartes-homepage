@@ -25,9 +25,11 @@ aspirer.sh              aspiration d'un site
 ```
 
 - `theleme` est l'identifiant du site (minuscules, chiffres, tirets). Il donne le dossier
-  `archives/theleme/` et l'adresse `/archives/theleme/`.
+  `archives/theleme/`.
 - Le script lance `wget` (une requête par seconde), convertit les liens pour la navigation
-  dans la copie, puis ajoute le bandeau dans chaque page HTML.
+  dans la copie, y compris ceux des menus déroulants, puis ajoute le bandeau dans chaque
+  page HTML. Tous les liens sont relatifs : le site fonctionne à la racine d'un domaine
+  comme dans un sous-dossier (https://dh.chartes.psl.eu/archives-web/).
 - Il produit aussi `collecte/<id>-<date>.warc.gz` : les pages telles que reçues, au format
   standard d'archivage du web. Ce fichier est à conserver à part.
 - Suivre l'avancement : `tail -f collecte/<id>-<date>.log`.
@@ -87,16 +89,22 @@ Depuis le dossier du projet :
 python3 -m http.server 8000
 ```
 
-puis ouvrir <http://localhost:8000/>.
+puis ouvrir <http://localhost:8000/>. Pour vérifier le fonctionnement dans un sous-dossier,
+comme sur dh.chartes.psl.eu, servir le dossier parent : `python3 -m http.server 8000 -d ..`,
+puis ouvrir <http://localhost:8000/enc-web-archive/>.
 
 
 ## Le bandeau
 
-`aspirer.sh` ajoute dans chaque page archivée, juste avant `</head>`, la ligne :
+`aspirer.sh` ajoute dans chaque page archivée, juste avant `</head>`, une ligne dont le
+chemin dépend de la profondeur de la page, par exemple pour `archives/theleme/index.html` :
 
 ```html
-<script src="/banner.js" charset="utf-8" defer></script>
+<script src="../../banner.js" charset="utf-8" defer></script>
 ```
+
+`banner.js` déduit de sa propre adresse celles de `archives.json`, du logo et de la page
+d'accueil.
 
 Le texte du bandeau se modifie dans `banner.js`, sans aspirer de nouveaux sites ; le nom
 du site, la date de collecte et le lien vers la Wayback Machine sont lus dans `archives.json`.

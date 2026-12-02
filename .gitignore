@@ -1,7 +1,7 @@
 # Copies aspirées et fichiers de collecte : volumineux, déployés avec rsync
-/archives/
-collecte/
-
+#/archives/
+/collecte/
+    
 # Archive DIL, mise de côté
 dil-elec-archive/
 

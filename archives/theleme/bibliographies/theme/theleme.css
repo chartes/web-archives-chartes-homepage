@@ -1,0 +1,12 @@
+/* encoding="UTF-8" */
+
+h1 {
+	font-size: 26px;
+}
+.sub {
+	font-size: 18px;
+}
+body.fixed #header {
+	background-image: url('img/banner.png');
+	background-color: white;
+}

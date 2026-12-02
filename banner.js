@@ -1,9 +1,12 @@
 // Bandeau affiché en haut de chaque page archivée.
 //
-// aspirer.sh insère dans chaque page HTML de archives/<id>/ la ligne :
-//   <script src="/banner.js" charset="utf-8" defer></script>
+// aspirer.sh insère dans chaque page HTML de archives/<id>/ une ligne relative, par ex.
+//   <script src="../../banner.js" charset="utf-8" defer></script>
 // Le texte se modifie ici, sans réaspirer les sites. Le nom du site et la date de
-// collecte sont lus dans /archives.json (entrée dont l'« id » est le nom du dossier).
+// collecte sont lus dans archives.json (entrée dont l'« id » est le nom du dossier).
+//
+// Toutes les adresses sont calculées à partir de celle de ce fichier : le site
+// fonctionne à la racine d'un domaine comme dans un sous-dossier (/archives-web/…).
 //
 // Le bandeau reste fixé en haut de l'écran. On peut le replier ; il se déplie de
 // nouveau à chaque changement de page (l'état n'est pas mémorisé).
@@ -13,6 +16,11 @@
 (() => {
   if (window.top !== window.self) return; // pas de bandeau dans les cadres (frame, iframe)
   if (document.querySelector('enc-archive-banner')) return;
+
+  // Racine du site = dossier qui contient banner.js
+  const script = document.currentScript || document.querySelector('script[src$="banner.js"]');
+  if (!script) return;
+  const base = new URL('.', script.src);
 
   // L'élément hôte, placé juste avant <body>, réserve dans la page la hauteur du
   // bandeau ; le bandeau lui-même est en position fixe.
@@ -189,8 +197,8 @@
     </style>
     <aside class="bar" aria-label="Information sur cette archive">
       <div class="inner">
-        <a class="home" href="/">
-          <img src="/images/logos/enc-psl-small.svg" alt="" width="44" height="44">
+        <a class="home">
+          <img alt="" width="44" height="44">
           <span class="home__text">
             <span class="home__title">Archives Web</span>
             <span class="home__sub">École nationale des chartes</span>
@@ -219,6 +227,10 @@
   const bar = root.querySelector('.bar');
   const toggle = root.querySelector('.toggle');
   const toggleLabel = root.querySelector('.toggle__label');
+
+  // Lien vers la page d'accueil et logo, relatifs à la racine du site
+  root.querySelector('.home').href = base.href;
+  root.querySelector('.home img').src = new URL('images/logos/enc-psl-small.svg', base).href;
 
   function setCollapsed(collapsed) {
     bar.classList.toggle('is-collapsed', collapsed);
@@ -274,8 +286,12 @@
   else document.addEventListener('DOMContentLoaded', insert);
 
   // Nom du site et date de collecte, lus dans le catalogue.
-  const id = location.pathname.split('/')[2]; // /archives/<id>/…
-  fetch('/archives.json')
+  // Adresse de la page à partir de la racine du site : archives/<id>/…
+  const [section, id] = location.pathname.startsWith(base.pathname)
+    ? location.pathname.slice(base.pathname.length).split('/')
+    : [];
+  if (section !== 'archives') return;
+  fetch(new URL('archives.json', base))
     .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
     .then((archives) => {
       const archive = archives.find((entry) => entry.id === id);
@@ -309,6 +325,8 @@
         if (wayback.protocol === 'http:' || wayback.protocol === 'https:') {
           const link = document.createElement('a');
           link.href = wayback.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
           link.textContent = "Wayback Machine d'Internet Archive";
           root.querySelector('.wayback').replaceChildren(' Voir aussi ce site dans la ', link, '.');
         }

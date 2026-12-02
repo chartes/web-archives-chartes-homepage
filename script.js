@@ -68,6 +68,8 @@ function renderCard(archive) {
   if (waybackUrl) {
     const link = document.createElement('a');
     link.href = waybackUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
     link.textContent = 'Wayback Machine';
     wayback.append('Voir aussi sur la ', link);
   } else {

@@ -9,6 +9,9 @@
 #   archives/<id>/                 copie navigable, avec le bandeau d'archive
 #   collecte/<id>-<date>.warc.gz   pages telles que reçues (format WARC, sans bandeau)
 #   collecte/<id>-<date>.log       journal de wget (à suivre avec tail -f)
+#
+# Tous les liens de la copie sont relatifs : le site fonctionne à la racine d'un
+# domaine comme dans un sous-dossier (ex. https://dh.chartes.psl.eu/archives-web/).
 
 set -euo pipefail
 
@@ -48,6 +51,8 @@ cut=0
 echo "Aspiration de $url dans $dest"
 echo "Suivi : tail -f collecte/$id-$date.log   (ne pas interrompre : les liens sont convertis à la fin)"
 
+# --trust-server-names : une page redirigée (ex. /dossiers -> /dossiers/) est enregistrée
+# sous son adresse finale (dossiers/index.html), pour que ses liens relatifs restent justes.
 status=0
 wget \
   --mirror \
@@ -55,6 +60,7 @@ wget \
   --adjust-extension \
   --page-requisites \
   --no-parent \
+  --trust-server-names \
   --wait=1 \
   --no-host-directories \
   --cut-dirs="$cut" \
@@ -68,16 +74,30 @@ if [[ $status -ne 0 ]]; then
   echo "wget s'est terminé avec le code $status : vérifiez la fin de collecte/$id-$date.log." >&2
 fi
 
-# Bandeau : une ligne <script> ajoutée avant </head> (ou après <body> à défaut).
-# Rien n'est ajouté si elle est déjà présente.
+# Menus déroulants (<option value="…"> utilisés pour naviguer en JavaScript) : wget ne
+# convertit pas ces adresses. Celles qui visent une page enregistrée avec « .html » en
+# plus sont réécrites vers ce fichier (« ? » devient %3F, comme dans les liens convertis).
 find "$dest" -type f -name '*.html' -print0 |
-  TAG='<script src="/banner.js" charset="utf-8" defer></script>' \
   xargs -0 -r perl -0777 -pi -e '
-    next if m{src="/banner\.js"};
-    s{</head>}{$ENV{TAG}</head>}i or s{(<body\b[^>]*>)}{$1$ENV{TAG}}i;'
+    my ($dir) = $ARGV =~ m{^(.*)/};
+    s{(<option\b[^>]*?\bvalue=")([^"]+)(")}{
+      my ($before, $value, $after) = ($1, $2, $3);
+      ($value !~ m{^(?:[a-z][a-z0-9+.-]*:|/|#)}i && !-f "$dir/$value" && -f "$dir/$value.html")
+        ? $before . ($value =~ s{\?}{%3F}gr) . ".html" . $after
+        : $before . $value . $after
+    }gie;'
+
+# Bandeau : une ligne <script> ajoutée avant </head> (ou après <body> à défaut), avec un
+# chemin relatif vers banner.js (« ../ » autant de fois que la page est profonde).
+# Une ligne déjà présente est remplacée.
+find "$dest" -type f -name '*.html' -print0 |
+  xargs -0 -r perl -0777 -pi -e '
+    my $tag = q{<script src="} . ("../" x ($ARGV =~ tr{/}{})) . q{banner.js" charset="utf-8" defer></script>};
+    s{<script src="[./]*banner\.js" charset="utf-8" defer></script>}{}g;
+    s{</head>}{$tag</head>}i or s{(<body\b[^>]*>)}{$1$tag}i;'
 
 pages=$(find "$dest" -type f -name '*.html' | wc -l)
-avec=$(grep -rl --include='*.html' 'src="/banner.js"' "$dest" | wc -l || true)
+avec=$(grep -rlE --include='*.html' 'src="(\.\./)+banner\.js"' "$dest" | wc -l || true)
 
 cat <<EOF
 
