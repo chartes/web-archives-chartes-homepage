@@ -15,7 +15,6 @@ public/                 racine du site web : c'est ce dossier qu'on publie
   archives/<id>/        copies aspirées (non versionnées)
 collecte/               fichiers WARC et journaux de wget (non versionnés)
 aspirer.sh              aspiration d'un site
-nginx.conf              configuration du serveur
 ```
 
 ## Ajouter un site
