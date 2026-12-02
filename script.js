@@ -155,4 +155,4 @@ async function init() {
 }
 
 setupHeaderLogo();
-init();
+if (list) init(); // les cartes n'existent que sur la page d'accueil

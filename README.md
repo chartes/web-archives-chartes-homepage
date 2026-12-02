@@ -6,6 +6,7 @@ Site statique qui donne accès à des copies de sites web de l'École nationale 
 
 ```text
 index.html              page d'accueil (le dossier du projet est la racine du site web)
+legal.html              mentions légales
 styles.css
 script.js               affiche les cartes à partir de archives.json
 archives.json           liste des sites archivés (une entrée par site)
